@@ -1,7 +1,7 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
-  timeoutMinutes: 60,
-  minimumTabsPerWindow: 3,
+  timeoutMinutes: 15,
+  minimumTabsPerWindow: 1,
   protectPinned: true,
   protectAudible: true,
   excludedSites: []
