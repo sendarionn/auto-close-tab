@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Tab Timeout",
+  "name": "auto-close-tab",
   "version": "1.0.0",
   "description": "長時間使っていないタブを自動で閉じ、必要ならすぐ復元できます。",
   "permissions": [
@@ -12,7 +12,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Tab Timeout",
+    "default_title": "auto-close-tab",
     "default_popup": "popup.html"
   }
 }
