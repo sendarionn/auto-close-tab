@@ -11,8 +11,7 @@
 body { margin: 0; width: 390px; min-height: 520px; }
 main { padding: 22px; }
 header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
-.eyebrow { margin: 0 0 5px; color: #9ee56f; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
-h1 { margin: 0; max-width: 270px; font-size: 24px; line-height: 1.2; letter-spacing: -.04em; }
+.eyebrow { margin: 5px 0 0; color: #9ee56f; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
 .card { border: 1px solid #30382c; border-radius: 16px; background: #1a2018; box-shadow: 0 15px 40px #0004; }
 .settings { padding: 16px; }
 .settings > label:not(.check) { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; font-size: 13px; }
