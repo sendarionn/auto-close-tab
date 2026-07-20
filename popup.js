@@ -122,7 +122,7 @@ function createFavicon(tab) {
     ? "favicon"
     : "favicon favicon-fallback";
   if (tab.favIconUrl) icon.src = tab.favIconUrl;
-  else icon.textContent = "T";
+  else icon.textContent = "A";
   return icon;
 }
 
