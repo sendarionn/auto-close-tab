@@ -85,7 +85,10 @@ async function touchTab(tabId) {
 }
 
 function isClosableUrl(url = "") {
-  return /^(https?|file):/i.test(url);
+  return (
+    /^(https?|file):/i.test(url) ||
+    /^chrome:\/\/extensions(?:\/|$)/i.test(url)
+  );
 }
 
 function matchesExcludedSite(url, excludedSites) {
