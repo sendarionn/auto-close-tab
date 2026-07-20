@@ -2,7 +2,7 @@
 
 一定時間使っていない Chrome タブを自動で閉じる Manifest V3 拡張機能
 
-コードは Codex を使用して作成した
+コードは Codex を使用して作成
 
 ## Chrome に読み込む
 
