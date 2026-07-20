@@ -17,10 +17,14 @@ const ids = [
 ];
 
 document.addEventListener("DOMContentLoaded", load);
-document.querySelector("#save").addEventListener("click", save);
 document.querySelector("#cleanup").addEventListener("click", cleanup);
 document.querySelector("#clearHistory").addEventListener("click", clearHistory);
-document.querySelector("#enabled").addEventListener("change", save);
+
+for (const id of ids) {
+  const element = document.querySelector(`#${id}`);
+  element.addEventListener("input", scheduleSave);
+  element.addEventListener("change", () => save(true));
+}
 
 async function load() {
   const { settings, closedTabs = [] } = await chrome.storage.local.get([
@@ -35,9 +39,17 @@ async function load() {
     else element.value = values[id];
   }
   renderHistory(closedTabs);
+  await renderOpenTabs();
+  window.setInterval(renderOpenTabs, 30000);
 }
 
-async function save() {
+function scheduleSave() {
+  window.clearTimeout(scheduleSave.timer);
+  scheduleSave.timer = window.setTimeout(() => save(true), 350);
+}
+
+async function save(showConfirmation = false) {
+  window.clearTimeout(scheduleSave.timer);
   const settings = {
     enabled: document.querySelector("#enabled").checked,
     timeoutMinutes: clampNumber("timeoutMinutes", 1, 43200),
@@ -52,17 +64,20 @@ async function save() {
   };
   await chrome.storage.local.set({ settings });
   await chrome.runtime.sendMessage({ type: "settings-updated" });
-  showStatus("設定を保存しました");
+  await renderOpenTabs();
+  if (showConfirmation) showStatus("設定を反映しました");
 }
 
 async function cleanup() {
-  await save();
+  window.clearTimeout(scheduleSave.timer);
+  await save(false);
   const result = await chrome.runtime.sendMessage({ type: "run-cleanup" });
   showStatus(
     result.ok ? `${result.closedCount} 個のタブを閉じました` : "整理できませんでした"
   );
   const { closedTabs = [] } = await chrome.storage.local.get("closedTabs");
   renderHistory(closedTabs);
+  await renderOpenTabs();
 }
 
 function clampNumber(id, min, max) {
@@ -84,6 +99,63 @@ async function clearHistory() {
   renderHistory([]);
 }
 
+async function renderOpenTabs() {
+  const result = await chrome.runtime.sendMessage({
+    type: "get-tab-countdowns"
+  });
+  const container = document.querySelector("#openTabs");
+  container.replaceChildren();
+
+  if (!result.ok || !result.tabs.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "表示できるタブがありません";
+    container.append(empty);
+    return;
+  }
+
+  for (const tab of result.tabs) {
+    const row = document.createElement("div");
+    row.className = "tab-item";
+
+    const icon = createFavicon(tab);
+    const copy = createTabCopy(tab);
+    const countdown = document.createElement("div");
+    countdown.className = `countdown ${tab.state}`;
+    countdown.textContent = tab.label;
+
+    row.append(icon, copy, countdown);
+    container.append(row);
+  }
+}
+
+function createFavicon(tab) {
+  const icon = document.createElement(tab.favIconUrl ? "img" : "div");
+  icon.className = tab.favIconUrl
+    ? "favicon"
+    : "favicon favicon-fallback";
+  if (tab.favIconUrl) icon.src = tab.favIconUrl;
+  else icon.textContent = "T";
+  return icon;
+}
+
+function createTabCopy(tab) {
+  const copy = document.createElement("div");
+  copy.className = "tab-copy";
+  const title = document.createElement("div");
+  title.className = "tab-title";
+  title.textContent = tab.title;
+  const host = document.createElement("div");
+  host.className = "tab-host";
+  try {
+    host.textContent = new URL(tab.url).hostname || tab.url;
+  } catch {
+    host.textContent = tab.url;
+  }
+  copy.append(title, host);
+  return copy;
+}
+
 function renderHistory(closedTabs) {
   const container = document.querySelector("#closedTabs");
   container.replaceChildren();
@@ -99,24 +171,8 @@ function renderHistory(closedTabs) {
     const row = document.createElement("div");
     row.className = "tab-item";
 
-    const icon = document.createElement(tab.favIconUrl ? "img" : "div");
-    icon.className = tab.favIconUrl ? "favicon" : "favicon favicon-fallback";
-    if (tab.favIconUrl) icon.src = tab.favIconUrl;
-    else icon.textContent = "T";
-
-    const copy = document.createElement("div");
-    copy.className = "tab-copy";
-    const title = document.createElement("div");
-    title.className = "tab-title";
-    title.textContent = tab.title;
-    const host = document.createElement("div");
-    host.className = "tab-host";
-    try {
-      host.textContent = new URL(tab.url).hostname;
-    } catch {
-      host.textContent = tab.url;
-    }
-    copy.append(title, host);
+    const icon = createFavicon(tab);
+    const copy = createTabCopy(tab);
 
     const button = document.createElement("button");
     button.className = "restore";

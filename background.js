@@ -56,6 +56,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     ensureAlarm().then(() => sendResponse({ ok: true }));
     return true;
   }
+
+  if (message.type === "get-tab-countdowns") {
+    getTabCountdowns()
+      .then((tabs) => sendResponse({ ok: true, tabs }))
+      .catch((error) => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
 });
 
 async function ensureAlarm() {
@@ -106,6 +113,65 @@ function matchesExcludedSite(url, excludedSites) {
       .replace(/^\*\./, "");
     return rule && (host === rule || host.endsWith(`.${rule}`));
   });
+}
+
+async function getTabCountdowns() {
+  const tabs = await chrome.tabs.query({ currentWindow: true });
+  const stored = await chrome.storage.local.get(["settings", "tabActivity"]);
+  const settings = { ...DEFAULT_SETTINGS, ...(stored.settings || {}) };
+  const activity = stored.tabActivity || {};
+  const now = Date.now();
+  let changed = false;
+
+  const result = tabs.map((tab) => {
+    if (!activity[tab.id]) {
+      activity[tab.id] = now;
+      changed = true;
+    }
+
+    let state = "countdown";
+    let label = "";
+    if (!settings.enabled) {
+      state = "protected";
+      label = "自動整理オフ";
+    } else if (tab.active) {
+      state = "protected";
+      label = "使用中";
+    } else if (settings.protectPinned && tab.pinned) {
+      state = "protected";
+      label = "固定";
+    } else if (
+      settings.protectAudible &&
+      (tab.audible || tab.mutedInfo?.muted)
+    ) {
+      state = "protected";
+      label = "音声";
+    } else if (!isClosableUrl(tab.url)) {
+      state = "protected";
+      label = "対象外";
+    } else if (matchesExcludedSite(tab.url, settings.excludedSites)) {
+      state = "protected";
+      label = "除外";
+    } else {
+      const deadline =
+        activity[tab.id] + settings.timeoutMinutes * 60 * 1000;
+      const remainingMinutes = Math.ceil((deadline - now) / 60000);
+      label = remainingMinutes > 0 ? `あと${remainingMinutes}分` : "1分以内";
+      if (remainingMinutes <= 0) state = "due";
+    }
+
+    return {
+      id: tab.id,
+      title: tab.title || tab.url || "新しいタブ",
+      url: tab.url || "",
+      favIconUrl: tab.favIconUrl || "",
+      state,
+      label
+    };
+  });
+
+  if (changed) await chrome.storage.local.set({ tabActivity: activity });
+  return result;
 }
 
 async function closeInactiveTabs() {

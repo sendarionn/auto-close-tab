@@ -29,12 +29,13 @@ input:focus, textarea:focus { border-color: #9ee56f; box-shadow: 0 0 0 3px #9ee5
 .sites > span, .sites > small { display: block; }
 small { color: #909a8b; font-size: 11px; }
 .sites > small { margin-top: 6px; }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; }
+.actions { margin-top: 15px; }
+.actions button { width: 100%; }
 button { border: 1px solid #3b4636; border-radius: 10px; padding: 9px 12px; color: #edf0e9; background: #262e23; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 button:hover { filter: brightness(1.12); }
 button.primary { border-color: #9ee56f; color: #14200e; background: #9ee56f; }
 #status { min-height: 16px; margin: 10px 0 0; color: #b3bdad; font-size: 11px; text-align: center; }
-.history { margin-top: 20px; }
+.history, .open-tabs { margin-top: 20px; }
 .section-title { display: flex; align-items: center; justify-content: space-between; }
 h2 { margin: 0 0 10px; font-size: 13px; }
 .text-button { border: 0; padding: 0; color: #879181; background: none; font-size: 10px; }
@@ -46,6 +47,10 @@ h2 { margin: 0 0 10px; font-size: 13px; }
 .tab-title { font-size: 12px; }
 .tab-host { margin-top: 2px; color: #7f897a; font-size: 10px; }
 .restore { padding: 6px 9px; font-size: 10px; }
+.countdown { color: #9ee56f; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.countdown.protected { color: #879181; }
+.countdown.due { color: #f1b56d; }
+#openTabs { max-height: 220px; overflow-y: auto; }
 .empty { padding: 24px 0; color: #70796c; font-size: 12px; text-align: center; }
 .switch input { display: none; }
 .switch span { display: block; position: relative; width: 42px; height: 24px; border-radius: 99px; background: #343c31; cursor: pointer; transition: .2s; }
