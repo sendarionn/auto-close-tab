@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "auto-close-tab",
   "version": "1.0.0",
-  "description": "長時間使っていないタブを自動で閉じ、必要ならすぐ復元できます。",
+  "description": "長時間使っていないタブを自動で閉じるChrome拡張機能",
   "permissions": [
     "alarms",
     "storage",
