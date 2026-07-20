@@ -1,7 +1,6 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   timeoutMinutes: 15,
-  minimumTabsPerWindow: 1,
   protectPinned: true,
   protectAudible: true,
   excludedSites: []
@@ -10,7 +9,6 @@ const DEFAULT_SETTINGS = {
 const ids = [
   "enabled",
   "timeoutMinutes",
-  "minimumTabsPerWindow",
   "protectPinned",
   "protectAudible",
   "excludedSites"
@@ -52,7 +50,6 @@ async function save(showConfirmation = false) {
   const settings = {
     enabled: document.querySelector("#enabled").checked,
     timeoutMinutes: clampNumber("timeoutMinutes", 1, 43200),
-    minimumTabsPerWindow: clampNumber("minimumTabsPerWindow", 1, 100),
     protectPinned: document.querySelector("#protectPinned").checked,
     protectAudible: document.querySelector("#protectAudible").checked,
     excludedSites: document

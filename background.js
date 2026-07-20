@@ -1,7 +1,6 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   timeoutMinutes: 15,
-  minimumTabsPerWindow: 1,
   protectPinned: true,
   protectAudible: true,
   excludedSites: []
@@ -130,7 +129,7 @@ async function getTabCountdowns() {
     if (!settings.enabled) {
       state = "protected";
       label = "自動整理オフ";
-    } else if (tab.active) {
+    } else if (tab.active && tabs.length > 1) {
       state = "protected";
       label = "使用中";
     } else if (settings.protectPinned && tab.pinned) {
@@ -192,10 +191,9 @@ async function closeInactiveTabs() {
 
   const toClose = [];
   for (const windowTabs of tabsByWindow.values()) {
-    let remaining = windowTabs.length;
     const candidates = windowTabs
       .filter((tab) => {
-        if (tab.active) return false;
+        if (tab.active && windowTabs.length > 1) return false;
         if (settings.protectPinned && tab.pinned) return false;
         if (settings.protectAudible && (tab.audible || tab.mutedInfo?.muted)) return false;
         if (!isClosableUrl(tab.url)) return false;
@@ -204,11 +202,7 @@ async function closeInactiveTabs() {
       })
       .sort((a, b) => (activity[a.id] || 0) - (activity[b.id] || 0));
 
-    for (const tab of candidates) {
-      if (remaining <= settings.minimumTabsPerWindow) break;
-      toClose.push(tab);
-      remaining -= 1;
-    }
+    toClose.push(...candidates);
   }
 
   if (!toClose.length) {
@@ -229,6 +223,27 @@ async function closeInactiveTabs() {
   );
 
   await chrome.storage.local.set({ closedTabs });
+  const closingCountByWindow = new Map();
+  for (const tab of toClose) {
+    closingCountByWindow.set(
+      tab.windowId,
+      (closingCountByWindow.get(tab.windowId) || 0) + 1
+    );
+  }
+  await Promise.all(
+    [...tabsByWindow.entries()]
+      .filter(
+        ([windowId, windowTabs]) =>
+          closingCountByWindow.get(windowId) === windowTabs.length
+      )
+      .map(([windowId]) =>
+        chrome.tabs.create({
+          windowId,
+          url: "chrome://newtab/",
+          active: false
+        })
+      )
+  );
   await chrome.tabs.remove(toClose.map((tab) => tab.id));
   for (const tab of toClose) delete activity[tab.id];
   await chrome.storage.local.set({ tabActivity: activity });
