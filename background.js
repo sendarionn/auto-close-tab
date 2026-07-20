@@ -45,13 +45,6 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === "run-cleanup") {
-    closeInactiveTabs()
-      .then((result) => sendResponse({ ok: true, ...result }))
-      .catch((error) => sendResponse({ ok: false, error: error.message }));
-    return true;
-  }
-
   if (message.type === "settings-updated") {
     ensureAlarm().then(() => sendResponse({ ok: true }));
     return true;

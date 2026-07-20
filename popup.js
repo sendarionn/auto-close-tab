@@ -17,7 +17,6 @@ const ids = [
 ];
 
 document.addEventListener("DOMContentLoaded", load);
-document.querySelector("#cleanup").addEventListener("click", cleanup);
 document.querySelector("#clearHistory").addEventListener("click", clearHistory);
 
 for (const id of ids) {
@@ -66,18 +65,6 @@ async function save(showConfirmation = false) {
   await chrome.runtime.sendMessage({ type: "settings-updated" });
   await renderOpenTabs();
   if (showConfirmation) showStatus("設定を反映しました");
-}
-
-async function cleanup() {
-  window.clearTimeout(scheduleSave.timer);
-  await save(false);
-  const result = await chrome.runtime.sendMessage({ type: "run-cleanup" });
-  showStatus(
-    result.ok ? `${result.closedCount} 個のタブを閉じました` : "整理できませんでした"
-  );
-  const { closedTabs = [] } = await chrome.storage.local.get("closedTabs");
-  renderHistory(closedTabs);
-  await renderOpenTabs();
 }
 
 function clampNumber(id, min, max) {
