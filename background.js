@@ -1,7 +1,6 @@
 const DEFAULT_SETTINGS = {
   enabled: true,
   timeoutMinutes: 15,
-  protectPinned: true,
   protectAudible: true,
   excludedSites: []
 };
@@ -9,13 +8,14 @@ const DEFAULT_SETTINGS = {
 const ALARM_NAME = "close-inactive-tabs";
 const MAX_HISTORY = 30;
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   const { settings } = await chrome.storage.local.get("settings");
   await chrome.storage.local.set({
     settings: { ...DEFAULT_SETTINGS, ...(settings || {}) }
   });
   await initializeTabActivity();
   await ensureAlarm();
+  if (reason === "install") await chrome.runtime.openOptionsPage();
 });
 
 chrome.runtime.onStartup.addListener(async () => {
@@ -83,19 +83,12 @@ async function touchTab(tabId) {
   await chrome.storage.local.set({ tabActivity });
 }
 
-function isClosableUrl(url = "") {
-  return (
-    /^(https?|file):/i.test(url) ||
-    /^chrome:\/\/extensions(?:\/|$)/i.test(url)
-  );
-}
-
 function matchesExcludedSite(url, excludedSites) {
   let parsed;
   try {
     parsed = new URL(url);
   } catch {
-    return true;
+    return false;
   }
 
   const host = parsed.hostname.toLowerCase();
@@ -103,7 +96,7 @@ function matchesExcludedSite(url, excludedSites) {
     const rule = entry
       .trim()
       .toLowerCase()
-      .replace(/^https?:\/\//, "")
+      .replace(/^[a-z-]+:\/\//, "")
       .split("/")[0]
       .replace(/^\*\./, "");
     return rule && (host === rule || host.endsWith(`.${rule}`));
@@ -129,10 +122,10 @@ async function getTabCountdowns() {
     if (!settings.enabled) {
       state = "protected";
       label = "自動整理オフ";
-    } else if (tab.active && tabs.length > 1) {
+    } else if (tab.active) {
       state = "protected";
       label = "使用中";
-    } else if (settings.protectPinned && tab.pinned) {
+    } else if (tab.pinned) {
       state = "protected";
       label = "固定";
     } else if (
@@ -141,9 +134,6 @@ async function getTabCountdowns() {
     ) {
       state = "protected";
       label = "音声";
-    } else if (!isClosableUrl(tab.url)) {
-      state = "protected";
-      label = "対象外";
     } else if (matchesExcludedSite(tab.url, settings.excludedSites)) {
       state = "protected";
       label = "除外";
@@ -193,10 +183,14 @@ async function closeInactiveTabs() {
   for (const windowTabs of tabsByWindow.values()) {
     const candidates = windowTabs
       .filter((tab) => {
-        if (tab.active && windowTabs.length > 1) return false;
-        if (settings.protectPinned && tab.pinned) return false;
-        if (settings.protectAudible && (tab.audible || tab.mutedInfo?.muted)) return false;
-        if (!isClosableUrl(tab.url)) return false;
+        if (tab.active) return false;
+        if (tab.pinned) return false;
+        if (
+          settings.protectAudible &&
+          (tab.audible || tab.mutedInfo?.muted)
+        ) {
+          return false;
+        }
         if (matchesExcludedSite(tab.url, settings.excludedSites)) return false;
         return (activity[tab.id] || Date.now()) <= cutoff;
       })
