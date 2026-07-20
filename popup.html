@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tab Timeout</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">TAB TIMEOUT</p>
+          <h1>タブを、ためこまない。</h1>
+        </div>
+        <label class="switch" title="自動整理を切り替える">
+          <input id="enabled" type="checkbox" />
+          <span></span>
+        </label>
+      </header>
+
+      <section class="card settings">
+        <label>
+          <span>閉じるまでの時間</span>
+          <div class="input-unit">
+            <input id="timeoutMinutes" type="number" min="1" max="43200" />
+            <small>分</small>
+          </div>
+        </label>
+        <label>
+          <span>各ウィンドウに残すタブ</span>
+          <div class="input-unit">
+            <input id="minimumTabsPerWindow" type="number" min="1" max="100" />
+            <small>個</small>
+          </div>
+        </label>
+        <label class="check">
+          <input id="protectPinned" type="checkbox" />
+          <span>固定したタブを保護</span>
+        </label>
+        <label class="check">
+          <input id="protectAudible" type="checkbox" />
+          <span>音声・ミュート中のタブを保護</span>
+        </label>
+        <label class="sites">
+          <span>閉じないサイト</span>
+          <textarea
+            id="excludedSites"
+            rows="3"
+            placeholder="example.com&#10;mail.google.com"
+          ></textarea>
+          <small>ドメインを1行に1つ入力</small>
+        </label>
+        <div class="actions">
+          <button id="save" class="primary">設定を保存</button>
+          <button id="cleanup">今すぐ整理</button>
+        </div>
+        <p id="status" role="status"></p>
+      </section>
+
+      <section class="history">
+        <div class="section-title">
+          <h2>最近閉じたタブ</h2>
+          <button id="clearHistory" class="text-button">履歴を消去</button>
+        </div>
+        <div id="closedTabs"></div>
+      </section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

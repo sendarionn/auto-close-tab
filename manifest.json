@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Tab Timeout",
+  "version": "1.0.0",
+  "description": "長時間使っていないタブを自動で閉じ、必要ならすぐ復元できます。",
+  "permissions": [
+    "alarms",
+    "storage",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Tab Timeout",
+    "default_popup": "popup.html"
+  }
+}
