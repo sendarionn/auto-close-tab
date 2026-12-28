@@ -1,6 +1,6 @@
 # auto-close-tab
 
-一定時間使っていない Chrome タブを自動で閉じる Manifest V3 拡張機能
+一定時間使っていない Chrome タブを自動で閉じる Manifest V3 拡張機能。
 
 ## Chrome に読み込む
 
@@ -23,4 +23,4 @@
 - 全タブを閉じる場合は新規タブを作成してウィンドウを保持
 - 閉じたタブは設定画面の履歴から復元可能（直近30件）
 
-設定や履歴は端末内の `chrome.storage.local` にのみ保存
+設定や履歴は端末内の `chrome.storage.local` にのみ保存。
